@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAMP Stack Installation Guide (Debian/Ubuntu)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #24292e;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h1 {
+            font-size: 2em;
+        }
+        code {
+            font-family: 'SF Mono', Monaco, Consolas, 'Liberation Mono', Courier, monospace;
+            background-color: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 85%;
+        }
+        pre {
+            background-color: #f6f8fa;
+            border-radius: 3px;
+            padding: 16px;
+            overflow: auto;
+            line-height: 1.45;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            white-space: pre;
+        }
+        .note {
+            background-color: #fff5b1;
+            border-left: 4px solid #f9c513;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 3px;
+        }
+        .warning {
+            background-color: #ffeef0;
+            border-left: 4px solid #d73a49;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 3px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 6px 13px;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        .os-tabs {
+            display: flex;
+            margin: 20px 0;
+            border-bottom: 2px solid #e1e4e8;
+        }
+        .os-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            font-weight: 600;
+        }
+        .os-tab.active {
+            background-color: #f6f8fa;
+            border-color: #e1e4e8;
+            border-bottom-color: transparent;
+        }
+        .os-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #e1e4e8;
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+        }
+        .os-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>LAMP Stack Installation Guide</h1>
+    
+    <p>LAMP is a set of server programs (Linux, Apache, MySQL, PHP) that are necessary for the operation of most web applications and dynamic sites.</p>
+
+    <div class="os-tabs">
+        <div class="os-tab active" onclick="showOS('debian')">Debian</div>
+        <div class="os-tab" onclick="showOS('ubuntu')">Ubuntu</div>
+    </div>
+
+    <!-- Debian Content -->
+    <div id="debian" class="os-content active">
+        <h2>Installing LAMP on Debian</h2>
+
+        <h3>Initial System Update</h3>
+        <pre><code>apt-get update && apt-get upgrade -y</code></pre>
+
+        <h3>Installing Apache</h3>
+        <pre><code># Install Apache
+apt install apache2
+
+# Check status
+systemctl status apache2</code></pre>
+
+        <h4>Apache Management Commands</h4>
+        <pre><code># Launch Apache
+systemctl start apache2.service
+
+# Restart Apache
+systemctl restart apache2.service
+
+# Stop Apache
+systemctl stop apache2.service</code></pre>
+
+        <h3>Installing MySQL (MariaDB)</h3>
+        <pre><code># Install MariaDB
+apt-get install mariadb-server
+
+# Check version
+mysqladmin -u root -p version</code></pre>
+
+        <h4>MySQL User and Database Management</h4>
+        <pre><code># Connect to MySQL
+mysql
+
+# Create a new user
+CREATE USER 'username'@'localhost' IDENTIFIED BY 'password';
+
+# Grant privileges to new user
+GRANT ALL PRIVILEGES ON * . * TO 'username'@'localhost';
+
+# Create a new database
+CREATE DATABASE databasename;
+
+# Apply changes
+FLUSH PRIVILEGES;</code></pre>
+
+        <h3>Installing PHP</h3>
+        <pre><code># Install PHP and required modules
+apt install php libapache2-mod-php php-mysql
+
+# Restart Apache
+systemctl restart apache2
+
+# Check PHP version
+php -i
+
+# Check installed PHP modules
+php -m</code></pre>
+    </div>
+
+    <!-- Ubuntu Content -->
+    <div id="ubuntu" class="os-content">
+        <h2>Installing LAMP on Ubuntu</h2>
+
+        <h3>Method 1: Using tasksel (Quick Installation)</h3>
+        <pre><code># Install tasksel utility
+sudo apt -y install tasksel
+
+# Install LAMP stack
+sudo tasksel install lamp-server</code></pre>
+
+        <h3>Method 2: Manual Installation</h3>
+
+        <h4>Server Preparation</h4>
+        <pre><code># Update package index
+sudo apt update
+
+# Install firewall utility
+sudo apt install ufw
+
+# Activate firewall
+sudo ufw enable</code></pre>
+
+        <h4>Option A: Install Apache + PHP</h4>
+        <pre><code># Install Apache and PHP
+sudo apt install php libapache2-mod-php
+
+# Check Apache status
+sudo service apache2 status
+
+# Start Apache if not running
+sudo systemctl start apache2</code></pre>
+
+        <h4>Option B: Install NGINX + PHP</h4>
+        <pre><code># Install NGINX and PHP-FPM
+sudo apt install nginx php-fpm</code></pre>
+
+        <p>Add the following configuration to enable PHP processing in NGINX:</p>
+        <pre><code>server {
+    # ... other code
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php-fpm.sock;
+    }
+}</code></pre>
+
+        <pre><code># Restart NGINX
+sudo systemctl restart nginx</code></pre>
+
+        <h4>Installing MySQL</h4>
+        <pre><code># Install MySQL server
+sudo apt -y install mysql-server
+
+# Check MySQL status
+sudo systemctl status mysql
+
+# Start MySQL if not running
+sudo systemctl start mysql
+
+# Run MySQL security setup
+sudo mysql_secure_installation</code></pre>
+    </div>
+
+    <h2>Additional Information</h2>
+
+    <div class="note">
+        <strong>Note:</strong> The tasksel utility can also be used on Debian OS for quick LAMP installation.
+    </div>
+
+    <div class="warning">
+        <strong>Firewall Warning:</strong> When enabling UFW firewall, make sure to configure appropriate rules for web traffic:
+        <pre><code>sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 22/tcp  # SSH</code></pre>
+    </div>
+
+    <h2>Verification</h2>
+    
+    <h3>Test Apache/NGINX</h3>
+    <p>Open your browser and navigate to <code>http://your-server-ip</code>. You should see the default welcome page.</p>
+
+    <h3>Test PHP</h3>
+    <p>Create a test PHP file:</p>
+    <pre><code>echo "&lt;?php phpinfo(); ?&gt;" | sudo tee /var/www/html/info.php</code></pre>
+    <p>Navigate to <code>http://your-server-ip/info.php</code> to see the PHP information page.</p>
+
+    <h3>Test MySQL</h3>
+    <pre><code>sudo mysql -e "SHOW DATABASES;"</code></pre>
+
+    <h2>Troubleshooting</h2>
+    
+    <h3>Common Issues</h3>
+    <ul>
+        <li><strong>Port conflicts:</strong> Apache and NGINX cannot both use port 80. Choose one or configure different ports.</li>
+        <li><strong>Permission denied:</strong> Ensure web directories have correct permissions.</li>
+        <li><strong>PHP not processing:</strong> Check that the PHP module is enabled in Apache or PHP-FPM is running for NGINX.</li>
+    </ul>
+
+    <script>
+        function showOS(os) {
+            document.querySelectorAll('.os-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.os-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(os).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
